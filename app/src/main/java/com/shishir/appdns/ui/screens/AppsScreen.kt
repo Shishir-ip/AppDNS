@@ -18,6 +18,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -270,7 +272,9 @@ private fun RuleSheet(vm: AppViewModel, app: AppEntry, onSaved: (String) -> Unit
     var savedProfile by remember { mutableStateOf<String?>(null) }
 
     Column(
-        Modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(bottom = 36.dp),
+        Modifier.fillMaxWidth()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 24.dp).padding(bottom = 36.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Text(app.label, style = MaterialTheme.typography.titleLarge)

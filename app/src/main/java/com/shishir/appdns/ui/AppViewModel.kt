@@ -10,6 +10,7 @@ import com.shishir.appdns.data.AppEntry
 import com.shishir.appdns.data.AppRule
 import com.shishir.appdns.data.AppsRepo
 import com.shishir.appdns.data.DnsProfile
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -49,6 +50,16 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     init {
         viewModelScope.launch {
             _apps.value = AppsRepo.load(app)
+        }
+        // Silent update check on app open: if a newer release exists, the
+        // update dialog appears automatically so users never miss an update.
+        viewModelScope.launch {
+            delay(2_500)
+            if (_update.value !is UpdateState.Idle) return@launch
+            val r = UpdateManager.check()
+            if (r is UpdateManager.CheckResult.Available && _update.value is UpdateState.Idle) {
+                _update.value = UpdateState.Available(r.info)
+            }
         }
     }
 

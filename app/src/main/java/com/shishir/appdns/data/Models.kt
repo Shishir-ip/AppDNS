@@ -48,6 +48,7 @@ object Defaults {
         DnsProfile("cloudflare", "Cloudflare", "one.one.one.one", builtIn = true),
         DnsProfile("adguard", "AdGuard", "dns.adguard-dns.com", builtIn = true),
         DnsProfile("google", "Google", "dns.google", builtIn = true),
-        DnsProfile("quad9", "Quad9", "dns.quad9.net", builtIn = true)
+        DnsProfile("quad9", "Quad9", "dns.quad9.net", builtIn = true),
+        DnsProfile("cooldns", "CoolDNS", "dns.cooldns.one", builtIn = true)
     )
 }

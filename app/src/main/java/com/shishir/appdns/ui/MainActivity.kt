@@ -61,6 +61,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.shishir.appdns.ui.components.Pressable
+import com.shishir.appdns.ui.components.UpdateDialog
 import com.shishir.appdns.ui.screens.AppsScreen
 import com.shishir.appdns.ui.screens.HomeScreen
 import com.shishir.appdns.ui.screens.ProfilesScreen
@@ -113,6 +114,7 @@ private fun AppRoot(vm: AppViewModel, setupSignal: Int) {
     val backStack by nav.currentBackStackEntryAsState()
     val route = backStack?.destination?.route ?: Routes.HOME
     val snackbar = remember { SnackbarHostState() }
+    val updateState by vm.update.collectAsStateWithLifecycle()
 
     LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
         vm.refreshStatus()
@@ -190,6 +192,17 @@ private fun AppRoot(vm: AppViewModel, setupSignal: Int) {
                 })
             }
         }
+    }
+
+    // Global update dialog: shows the automatic update prompt on any screen,
+    // as well as the manual check / download / install flow from Settings.
+    if (updateState !is UpdateState.Idle) {
+        UpdateDialog(
+            state = updateState,
+            onDismiss = { vm.dismissUpdate() },
+            onRetry = { vm.checkForUpdates() },
+            onDownload = { vm.downloadUpdate(it) }
+        )
     }
 }
 

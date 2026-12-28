@@ -75,6 +75,11 @@ class Store(context: Context) {
                 }
             } ?: Defaults.PROFILES
 
+            // Merge in built-ins added in newer app versions so existing
+            // installs receive them after an update (e.g. CoolDNS in 3.0.1).
+            val knownIds = profiles.map { it.id }.toSet()
+            val merged = profiles + Defaults.PROFILES.filter { it.id !in knownIds }
+
             val rules = prefs.getString(KEY_RULES, null)?.let { json ->
                 val arr = JSONArray(json)
                 (0 until arr.length()).map { i ->
@@ -95,7 +100,7 @@ class Store(context: Context) {
                 )
             } ?: Prefs()
 
-            Snapshot(profiles, rules, p)
+            Snapshot(merged, rules, p)
         } catch (e: Exception) {
             Snapshot(Defaults.PROFILES, emptyList(), Prefs())
         }

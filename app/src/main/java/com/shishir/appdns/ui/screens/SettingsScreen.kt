@@ -48,12 +48,10 @@ import com.shishir.appdns.core.UpdateManager
 import com.shishir.appdns.data.ExitBehavior
 import com.shishir.appdns.data.ThemeMode
 import com.shishir.appdns.ui.AppViewModel
-import com.shishir.appdns.ui.UpdateState
 import com.shishir.appdns.ui.components.Pressable
 import com.shishir.appdns.ui.components.RubberSwitch
 import com.shishir.appdns.ui.components.ShieldMark
 import com.shishir.appdns.ui.components.StaggerIn
-import com.shishir.appdns.ui.components.UpdateDialog
 import kotlinx.coroutines.launch
 
 @Composable
@@ -69,13 +67,6 @@ fun SettingsScreen(
     val scope = rememberCoroutineScope()
     var confirmReset by remember { mutableStateOf(false) }
     val prefs = snap.prefs
-    val updateState by vm.update.collectAsState()
-    var showUpdateDialog by remember { mutableStateOf(false) }
-
-    androidx.compose.runtime.LaunchedEffect(updateState) {
-        if (updateState is UpdateState.Ready) showUpdateDialog = true
-    }
-
     Column(
         Modifier
             .fillMaxSize()
@@ -181,10 +172,7 @@ fun SettingsScreen(
                 SettingRow(
                     "Check for updates",
                     "Current version ${BuildConfig.VERSION_NAME}",
-                    onClick = {
-                        showUpdateDialog = true
-                        vm.checkForUpdates()
-                    }
+                    onClick = { vm.checkForUpdates() }
                 )
                 SettingRow(
                     "Source code",
@@ -238,18 +226,6 @@ fun SettingsScreen(
                 )
             }
         }
-    }
-
-    if (showUpdateDialog && updateState !is UpdateState.Idle) {
-        UpdateDialog(
-            state = updateState,
-            onDismiss = {
-                showUpdateDialog = false
-                vm.dismissUpdate()
-            },
-            onRetry = { vm.checkForUpdates() },
-            onDownload = { vm.downloadUpdate(it) }
-        )
     }
 
     if (confirmReset) {
